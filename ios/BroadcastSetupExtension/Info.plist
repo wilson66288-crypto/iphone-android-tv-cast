@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>iPhoneCast 設定</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>需要搜尋並連到同一個 Wi-Fi 的 Android TV，才能把 iPhone 畫面與聲音投放過去。</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_iphonecast._tcp</string>
+	</array>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.broadcast-services-setup</string>
+		<key>NSExtensionPrincipalClass</key>
+		<string>$(PRODUCT_MODULE_NAME).BroadcastSetupViewController</string>
+	</dict>
+</dict>
+</plist>
