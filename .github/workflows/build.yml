@@ -1,70 +1,112 @@
-name: Build IPA and APK
+name: Build iPhoneCast (IPA + APK)
 
 on:
   workflow_dispatch:
   push:
     branches: [main, master]
 
+permissions:
+  contents: read
+
 jobs:
-  ios:
-    name: Build unsigned IPA
+  ios-ipa:
+    name: Build unsigned iOS IPA
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          brew install xcodegen
+          xcodegen --version
+
       - name: Generate Xcode project
         working-directory: ios
         run: xcodegen generate
+
       - name: Build unsigned app
         run: |
-          xcodebuild \
+          set -euo pipefail
+          mkdir -p build
+          xcodebuild clean build \
             -project ios/iPhoneCast.xcodeproj \
             -scheme iPhoneCast \
             -configuration Release \
             -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedData \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            build
-      - name: Verify broadcast extensions are embedded
+            ONLY_ACTIVE_ARCH=NO
+
+      - name: Verify app and embedded extensions
         run: |
+          set -euo pipefail
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/iPhoneCast.app"
+          test -d "$APP_PATH"
           test -d "$APP_PATH/PlugIns/BroadcastExtension.appex"
           test -d "$APP_PATH/PlugIns/BroadcastSetupExtension.appex"
+          echo "App contents:"
+          find "$APP_PATH" -maxdepth 3 -print | sort
+
       - name: Package unsigned IPA
         run: |
+          set -euo pipefail
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/iPhoneCast.app"
-          mkdir -p build/Payload
-          cp -R "$APP_PATH" build/Payload/
-          cd build
-          zip -qry iPhoneCast-unsigned.ipa Payload
-      - uses: actions/upload-artifact@v4
+          rm -rf build/IPA build/iPhoneCast-unsigned.ipa
+          mkdir -p build/IPA/Payload
+          cp -R "$APP_PATH" build/IPA/Payload/
+          cd build/IPA
+          zip -qry ../iPhoneCast-unsigned.ipa Payload
+          cd ../..
+          unzip -l build/iPhoneCast-unsigned.ipa | grep -E 'Payload/iPhoneCast.app/(Info.plist|PlugIns/BroadcastExtension.appex/|PlugIns/BroadcastSetupExtension.appex/)' | head -20
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
         with:
           name: iPhoneCast-unsigned-ipa
           path: build/iPhoneCast-unsigned.ipa
           if-no-files-found: error
+          retention-days: 30
 
-  android:
+  android-apk:
     name: Build Android TV APK
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK 34
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
-      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android SDK packages
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+
       - name: Build debug APK
         working-directory: android
-        run: gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
+        run: gradle :app:assembleDebug --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
           name: iPhoneCastTV-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 30
