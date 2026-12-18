@@ -26,8 +26,13 @@
 	</array>
 	<key>NSExtension</key>
 	<dict>
+		<key>NSExtensionActivationRule</key>
+		<dict>
+			<key>NSExtensionActivationSupportsReplayKitStreaming</key>
+			<true/>
+		</dict>
 		<key>NSExtensionPointIdentifier</key>
-		<string>com.apple.broadcast-services-setup</string>
+		<string>com.apple.broadcast-services-setupui</string>
 		<key>NSExtensionPrincipalClass</key>
 		<string>$(PRODUCT_MODULE_NAME).BroadcastSetupViewController</string>
 	</dict>
