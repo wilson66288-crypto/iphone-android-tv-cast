@@ -141,8 +141,8 @@ final class AACEncoder {
         let status = CMSampleBufferGetAudioBufferListWithRetainedBlockBuffer(
             sampleBuffer,
             bufferListSizeNeededOut: nil,
-            audioBufferListOut: temporaryBufferList,
-            audioBufferListSize: bufferListSize,
+            bufferListOut: temporaryBufferList,
+            bufferListSize: bufferListSize,
             blockBufferAllocator: kCFAllocatorDefault,
             blockBufferMemoryAllocator: kCFAllocatorDefault,
             flags: kCMSampleBufferFlag_AudioBufferList_Assure16ByteAlignment,
