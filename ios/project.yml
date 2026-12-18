@@ -35,6 +35,18 @@ targets:
       - path: Shared
     info:
       path: iPhoneCast/Info.plist
+      properties:
+        CFBundleDisplayName: iPhoneCast
+        NSLocalNetworkUsageDescription: 需要搜尋並連到同一個 Wi-Fi 的 Android TV，才能把 iPhone 畫面與聲音投放過去。
+        NSBonjourServices:
+          - _iphonecast._tcp
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UILaunchStoryboardName: ""
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.iphonecast
@@ -55,6 +67,16 @@ targets:
       - path: Shared
     info:
       path: BroadcastExtension/Info.plist
+      properties:
+        CFBundleDisplayName: iPhoneCast
+        NSLocalNetworkUsageDescription: 需要搜尋並連到同一個 Wi-Fi 的 Android TV，才能把 iPhone 畫面與聲音投放過去。
+        NSBonjourServices:
+          - _iphonecast._tcp
+        NSExtension:
+          NSExtensionAttributes:
+            RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.iphonecast.BroadcastExtension
@@ -70,6 +92,14 @@ targets:
       - path: Shared
     info:
       path: BroadcastSetupExtension/Info.plist
+      properties:
+        CFBundleDisplayName: iPhoneCast 設定
+        NSLocalNetworkUsageDescription: 需要搜尋並連到同一個 Wi-Fi 的 Android TV，才能把 iPhone 畫面與聲音投放過去。
+        NSBonjourServices:
+          - _iphonecast._tcp
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-setup
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).BroadcastSetupViewController
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.iphonecast.BroadcastSetupExtension
