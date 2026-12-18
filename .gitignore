@@ -1,0 +1,11 @@
+.DS_Store
+*.xcuserstate
+xcuserdata/
+DerivedData/
+android/.gradle/
+android/app/build/
+android/local.properties
+__pycache__/
+*.ipa
+*.apk
+ios/*.xcodeproj/
