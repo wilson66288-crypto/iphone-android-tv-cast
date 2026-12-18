@@ -1,0 +1,76 @@
+# XcodeGen 專案定義（https://github.com/yonaskolb/XcodeGen）
+# 無 Mac 流程：GitHub Actions 的 macOS runner 會安裝 XcodeGen、
+# 產生專案並編譯未簽名 IPA，之後在 Windows 用 Sideloadly 簽名安裝。
+# 本專案不使用 App Group，免費 Apple ID 簽名也能運作。
+name: iPhoneCast
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "2"
+schemes:
+  iPhoneCast:
+    build:
+      targets:
+        iPhoneCast: all
+        BroadcastExtension: all
+        BroadcastSetupExtension: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+targets:
+  iPhoneCast:
+    type: application
+    platform: iOS
+    sources:
+      - path: iPhoneCast
+        excludes:
+          - Info.plist
+      - path: Shared
+    info:
+      path: iPhoneCast/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.iphonecast
+        INFOPLIST_FILE: iPhoneCast/Info.plist
+        TARGETED_DEVICE_FAMILY: "1"
+    dependencies:
+      - target: BroadcastExtension
+        embed: true
+      - target: BroadcastSetupExtension
+        embed: true
+  BroadcastExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: BroadcastExtension
+        excludes:
+          - Info.plist
+      - path: Shared
+    info:
+      path: BroadcastExtension/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.iphonecast.BroadcastExtension
+        INFOPLIST_FILE: BroadcastExtension/Info.plist
+        TARGETED_DEVICE_FAMILY: "1"
+  BroadcastSetupExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: BroadcastSetupExtension
+        excludes:
+          - Info.plist
+      - path: Shared
+    info:
+      path: BroadcastSetupExtension/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.iphonecast.BroadcastSetupExtension
+        INFOPLIST_FILE: BroadcastSetupExtension/Info.plist
+        TARGETED_DEVICE_FAMILY: "1"
