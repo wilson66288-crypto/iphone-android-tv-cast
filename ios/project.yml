@@ -12,6 +12,7 @@ settings:
     SWIFT_VERSION: "5.9"
     MARKETING_VERSION: "1.1"
     CURRENT_PROJECT_VERSION: "2"
+    GENERATE_INFOPLIST_FILE: "NO"
 schemes:
   iPhoneCast:
     build:
