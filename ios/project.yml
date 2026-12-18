@@ -98,8 +98,10 @@ targets:
         NSBonjourServices:
           - _iphonecast._tcp
         NSExtension:
-          NSExtensionPointIdentifier: com.apple.broadcast-services-setup
+          NSExtensionPointIdentifier: com.apple.broadcast-services-setupui
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).BroadcastSetupViewController
+          NSExtensionActivationRule:
+            NSExtensionActivationSupportsReplayKitStreaming: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.iphonecast.BroadcastSetupExtension
